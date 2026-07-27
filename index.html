@@ -1,0 +1,2042 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>📊 Examen Bimestral | Segundo Bimestre | 5° Sec</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Poppins:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas + jspdf -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* ===== ESTILOS COMPLETOS (igual que antes) ===== */
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --physics-color: #2d3436;
+            --physics-secondary: #0984e3;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            color: #333;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e6f5c, #289672);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 30px 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 2rem;
+        }
+        .test-title { font-size: 2.5rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .section-title {
+            color: var(--dark-color);
+            border-bottom: 3px solid var(--physics-color);
+            padding-bottom: 0.5rem;
+            margin: 2rem 0 1.5rem;
+            font-weight: 600;
+        }
+        .question-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid var(--physics-color);
+        }
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+        .question-number {
+            background: linear-gradient(135deg, var(--physics-color), var(--physics-secondary));
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .question-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #222;
+        }
+        .options-container {
+            display: grid;
+            gap: 0.7rem;
+            padding-left: 0.5rem;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.9rem 1rem;
+            cursor: pointer;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            transition: all 0.25s ease;
+            background: #fbfcfd;
+        }
+        .option-label:hover {
+            background-color: rgba(30,111,92,0.08);
+            transform: translateX(1px);
+        }
+        .option-input {
+            margin-right: 10px;
+            cursor: pointer;
+            width: 1.1rem;
+            height: 1.1rem;
+            accent-color: var(--physics-color);
+        }
+        .true-false-container {
+            display: flex;
+            gap: 20px;
+        }
+        .true-false-btn {
+            flex: 1;
+            padding: 12px 14px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            font-weight: 700;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-align: center;
+        }
+        .true-false-btn:hover {
+            border-color: var(--physics-color);
+            background-color: rgba(30,111,92,0.08);
+        }
+        .true-btn.selected {
+            border-color: var(--success-color);
+            background-color: rgba(46,204,113,0.15);
+            color: #1a5f3e;
+        }
+        .false-btn.selected {
+            border-color: var(--danger-color);
+            background-color: rgba(231,76,60,0.14);
+            color: #7f1d12;
+        }
+        .matching-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .matching-table thead {
+            background: linear-gradient(135deg, var(--physics-color), var(--physics-secondary));
+            color: white;
+        }
+        .matching-table th,
+        .matching-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .matching-table th {
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .matching-table tbody tr {
+            transition: all 0.3s ease;
+        }
+        .matching-table tbody tr:hover {
+            background-color: rgba(30,111,92,0.08);
+            box-shadow: inset 3px 0 0 var(--physics-color);
+        }
+        .matching-left-item {
+            font-weight: 600;
+            color: #333;
+            min-width: 200px;
+            word-break: break-word;
+        }
+        .matching-right-select {
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            width: 100%;
+            max-width: 250px;
+            transition: all 0.25s ease;
+            font-size: 0.95rem;
+            font-family: 'Poppins', sans-serif;
+        }
+        .matching-right-select:hover {
+            border-color: var(--physics-color);
+            background-color: rgba(30,111,92,0.05);
+            box-shadow: 0 2px 6px rgba(30,111,92,0.1);
+        }
+        .matching-right-select:focus {
+            outline: none;
+            border-color: var(--physics-color);
+            box-shadow: 0 0 0 3px rgba(30,111,92,0.15);
+        }
+        .question-image {
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .question-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .matching-right-select option {
+            padding: 0.5rem;
+            background: white;
+            color: #333;
+        }
+        @media (max-width: 768px) {
+            .matching-table {
+                display: block;
+                border: 1px solid #e9ecef;
+                border-radius: 10px;
+                overflow: hidden;
+            }
+            .matching-table thead { display: none; }
+            .matching-table tbody { display: block; }
+            .matching-table tbody tr {
+                display: block;
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                background: white;
+                border: 1px solid #e9ecef;
+                border-radius: 10px;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            }
+            .matching-table tbody tr:hover {
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+                background-color: #f8f9fa;
+            }
+            .matching-table td {
+                display: flex;
+                flex-direction: column;
+                border: none;
+                padding: 0.75rem 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            .matching-table td:last-child { border-bottom: none; }
+            .matching-left-item {
+                min-width: auto;
+                margin-bottom: 0.5rem;
+                padding-bottom: 0.5rem;
+                border-bottom: 2px solid var(--physics-color);
+                color: var(--physics-color);
+                font-size: 0.95rem;
+            }
+            .matching-right-select {
+                max-width: 100%;
+                margin-top: 0.5rem;
+                width: 100%;
+            }
+        }
+        @media (max-width: 575px) {
+            .matching-table {
+                display: block;
+                border: none;
+                box-shadow: none;
+            }
+            .matching-table thead { display: none; }
+            .matching-table tbody {
+                display: flex;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .matching-table tbody tr {
+                display: block;
+                padding: 1rem;
+                background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+                border: 2px solid #e9ecef;
+                border-radius: 12px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+                margin-bottom: 0;
+            }
+            .matching-table tbody tr:hover {
+                box-shadow: 0 4px 14px rgba(30,111,92,0.15);
+                transform: translateY(-2px);
+                background: linear-gradient(135deg, rgba(30,111,92,0.05) 0%, #ffffff 100%);
+            }
+            .matching-table td {
+                display: block;
+                border: none;
+                padding: 0;
+                margin-bottom: 0.75rem;
+            }
+            .matching-table td:last-child { margin-bottom: 0; }
+            .matching-left-item {
+                display: block;
+                min-width: auto;
+                font-weight: 700;
+                font-size: 0.9rem;
+                padding: 0.75rem;
+                margin-bottom: 0.75rem;
+                background: linear-gradient(135deg, var(--physics-color), var(--physics-secondary));
+                color: white;
+                border-radius: 6px;
+                text-align: center;
+                word-break: break-word;
+                width: 100%;
+            }
+            .matching-right-select {
+                width: 100%;
+                max-width: 100%;
+                padding: 0.85rem;
+                font-size: 0.9rem;
+                border-width: 2px;
+            }
+            .matching-right-select:focus {
+                box-shadow: 0 0 0 4px rgba(30,111,92,0.2);
+            }
+        }
+        .reading-section {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--warning-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .reading-content {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--warning-color);
+            max-height: 400px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        .reading-content::-webkit-scrollbar { width: 8px; }
+        .reading-content::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 10px; }
+        .reading-content::-webkit-scrollbar-thumb { background: var(--physics-color); border-radius: 10px; transition: background 0.3s ease; }
+        .reading-content::-webkit-scrollbar-thumb:hover { background: var(--physics-secondary); }
+        .reading-content {
+            scrollbar-color: var(--physics-color) rgba(0,0,0,0.05);
+            scrollbar-width: thin;
+        }
+        @media (max-width: 768px) {
+            .reading-content { max-height: 350px; padding: 1.25rem; }
+        }
+        @media (max-width: 575px) {
+            .reading-content { max-height: 300px; padding: 1rem; }
+        }
+        .submit-btn {
+            background: linear-gradient(135deg, var(--physics-color), var(--physics-secondary));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .result-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .result-actions .btn {
+            flex: 1 1 220px;
+            min-width: 220px;
+            max-width: 320px;
+        }
+        .result-container {
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 2rem;
+            margin-top: 2rem;
+            text-align: center;
+            display: none;
+        }
+        .score-display {
+            font-size: 4rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            color: var(--physics-color);
+        }
+        .level-badge {
+            font-size: 1.8rem;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            margin: 1rem 0;
+            display: inline-block;
+        }
+        .inicio { background-color: var(--danger-color); color: white; }
+        .proceso { background-color: var(--warning-color); color: white; }
+        .logrado { background-color: var(--primary-color); color: white; }
+        .destacado { background-color: var(--success-color); color: white; }
+        .progress {
+            height: 15px;
+            border-radius: 10px;
+        }
+        .progress-bar {
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--physics-color), var(--physics-secondary));
+        }
+        .correct-answer {
+            background-color: rgba(46,204,113,0.2);
+            border-left: 3px solid var(--success-color);
+            padding-left: 10px;
+        }
+        .incorrect-answer {
+            background-color: rgba(231,76,60,0.2);
+            border-left: 3px solid var(--danger-color);
+            padding-left: 10px;
+        }
+        .answer-explanation {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+            border-left: 3px solid var(--physics-color);
+        }
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, var(--dark-color), #34495e);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        .student-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 1rem;
+            padding: 10px 30px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50px;
+            display: inline-block;
+            backdrop-filter: blur(5px);
+        }
+        .student-item {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: all 0.3s;
+        }
+        .student-item:hover,
+        .student-item.selected {
+            background: linear-gradient(135deg, var(--physics-color), var(--physics-secondary));
+            color: white;
+            transform: translateX(5px);
+        }
+        .teacher-access-btn {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            z-index: 1000;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+        .download-excel-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        /* Certificado */
+        .certificado {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 35px 30px;
+            background: #fffdf8;
+            border: 8px double #c9a74d;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+            font-family: 'Poppins', sans-serif;
+            display: none;
+        }
+        .certificado::before {
+            content: "";
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid rgba(201,167,77,0.3);
+            pointer-events: none;
+        }
+        .logo-colegio {
+            position: absolute;
+            top: 25px;
+            left: 28px;
+            width: 120px;
+            height: auto;
+        }
+        .logo {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+        }
+        .colegio-nombre {
+            position: absolute;
+            top: 30px;
+            right: 35px;
+            text-align: center;
+            font-weight: 600;
+            color: #5a3e2b;
+            font-size: 12px;
+        }
+        .titulo-certificado {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #9f7302;
+            margin: 15px 0 20px;
+            text-transform: uppercase;
+        }
+        .otorgado-texto {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .nombre-estudiante {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            font-size: 30px;
+            font-weight: 800;
+            color: #5c3a87;
+            margin: 10px 0 15px;
+            text-transform: uppercase;
+        }
+        .evaluacion-texto {
+            text-align: center;
+            font-size: 16px;
+            color: #4a4a4a;
+            margin: 8px 0;
+        }
+        .curso-nombre {
+            text-align: center;
+            font-size: 20px;
+            font-weight: 700;
+            color: #b8860b;
+            margin: 12px 0;
+            font-style: italic;
+        }
+        .resultado-texto {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin: 12px 0 5px;
+        }
+        .puntaje {
+            text-align: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #27ae60;
+            margin: 5px 0;
+        }
+        .reconocimiento {
+            text-align: center;
+            font-size: 14px;
+            color: #e67e22;
+            font-weight: 600;
+            margin: 8px 0 15px;
+        }
+        .descripcion-final {
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #555;
+            margin: 15px auto;
+            max-width: 90%;
+        }
+        .fecha-certificado {
+            text-align: center;
+            font-size: 14px;
+            color: #777;
+            margin: 15px 0 20px;
+        }
+        .firma-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px dashed #ddd;
+        }
+        .firma-linea {
+            text-align: center;
+            flex: 1;
+        }
+        .linea {
+            width: 160px;
+            border-top: 1px solid #333;
+            margin: 6px auto;
+        }
+        .firma-texto {
+            font-size: 12px;
+            color: #666;
+        }
+        .institucion {
+            text-align: center;
+            flex: 1;
+            font-weight: 600;
+            color: #b8860b;
+            font-size: 12px;
+        }
+        .certificado-botones {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .certificado-botones .btn {
+            flex: 1 1 220px;
+            max-width: 280px;
+        }
+        @media (max-width: 900px) {
+            .certificado {
+                max-width: 100%;
+                width: 100%;
+                padding: 20px 16px;
+                aspect-ratio: 4 / 3;
+                min-height: auto;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            .certificado::before {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                bottom: 10px;
+            }
+            .logo-colegio {
+                position: relative;
+                top: auto;
+                left: auto;
+                width: 80px;
+                margin: 0 auto 10px;
+            }
+            .colegio-nombre {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 8px;
+                font-size: 10px;
+            }
+            .titulo-certificado {
+                font-size: 1.3rem;
+                margin: 8px 0 10px;
+            }
+            .otorgado-texto { font-size: 12px; }
+            .nombre-estudiante {
+                font-size: 20px;
+                margin: 8px 0 10px;
+            }
+            .evaluacion-texto { font-size: 13px; }
+            .curso-nombre {
+                font-size: 16px;
+                margin: 8px 0;
+            }
+            .resultado-texto { font-size: 12px; }
+            .puntaje { font-size: 20px; }
+            .reconocimiento {
+                font-size: 12px;
+                margin: 6px 0 10px;
+            }
+            .descripcion-final {
+                max-width: 100%;
+                font-size: 10px;
+                line-height: 1.3;
+                margin: 8px auto 10px;
+            }
+            .fecha-certificado {
+                font-size: 12px;
+                margin: 8px 0 12px;
+            }
+            .firma-container {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+                margin-top: 10px;
+            }
+            .linea { width: 120px; }
+            .institucion { font-size: 11px; }
+            .certificado-botones {
+                flex-direction: column;
+                gap: 0.5rem;
+                margin-top: 10px;
+                width: 100%;
+            }
+            .certificado-botones .btn {
+                flex: 0 0 auto;
+                max-width: 100%;
+                width: 100%;
+                padding: 8px 14px;
+                font-size: 0.85rem;
+                border-radius: 8px;
+                min-height: 38px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .certificado-botones .btn i {
+                font-size: 0.85rem;
+                margin-right: 6px;
+            }
+        }
+        @media (max-width: 400px) {
+            .certificado-botones .btn {
+                font-size: 0.75rem;
+                padding: 6px 10px;
+                min-height: 32px;
+            }
+            .certificado-botones .btn i {
+                font-size: 0.75rem;
+                margin-right: 4px;
+            }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            .certificado, .certificado * { visibility: visible; }
+            .certificado {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                margin: 0;
+                padding: 30px;
+            }
+            .certificado-botones, .btn { display: none; }
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(5px);
+        }
+        .loading-spinner {
+            font-size: 3rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .question-image {
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+        }
+        .question-image:hover {
+            transform: scale(1.05);
+        }
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.9);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .image-modal.show {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+        }
+        .image-modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+            animation: zoomIn 0.3s ease;
+            cursor: zoom-out;
+        }
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .image-close-btn {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 40px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            user-select: none;
+        }
+        .image-close-btn:hover { color: #bbb; }
+    </style>
+</head>
+
+<body>
+
+    <!-- MODALES -->
+    <div class="modal fade" id="studentListModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1e6f5c,#289672); color:white;">
+                    <h5 class="modal-title"><i class="fas fa-users me-2"></i>Selecciona tu nombre - 5° Sec</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-3"><span class="student-count"><i class="fas fa-user-graduate me-2"></i>Estudiantes - 5° Sec</span></div>
+                    <div class="mb-3">
+                        <select class="form-select form-select-lg" id="student-list" style="font-size:1.05rem; padding:0.75rem;">
+                            <option selected disabled value="">-- Selecciona tu nombre --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn" id="select-student" disabled style="background:linear-gradient(135deg,#1e6f5c,#289672); color:white;"><i class="fas fa-play me-2"></i>Comenzar Examen</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="passwordModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-lock me-2"></i>Ver Respuestas Correctas</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Ingresa la clave del profesor:</p><input type="password" class="form-control" id="password-input">
+                    <div class="alert alert-danger mt-2" id="password-error" style="display:none;">Clave incorrecta</div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-warning" id="submit-password">Ver Respuestas</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="teacherAuthModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title"><i class="fas fa-user-shield me-2"></i>Acceso Profesor</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Ingresa clave de administrador:</p><input type="password" class="form-control" id="teacher-password-input">
+                    <div class="alert alert-danger mt-2" id="teacher-password-error" style="display:none;">Clave incorrecta</div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn btn-dark" id="submit-teacher-auth">Acceder</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="configModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background:linear-gradient(135deg,#1e6f5c,#289672); color:white;">
+                    <h5 class="modal-title"><i class="fas fa-cog me-2"></i>Configuración</h5>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3"><label for="password-config" class="form-label">Clave para ver respuestas:</label><input type="text" class="form-control" id="password-config"></div>
+                    <div class="mb-3"><label for="time-config" class="form-label">Tiempo (minutos):</label><input type="number" class="form-control" id="time-config" min="5" max="120" value="50"></div>
+                    <div class="alert alert-info">Clave actual: <strong id="current-password-display">exambio2025</strong></div>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button type="button" class="btn" id="save-config" style="background:linear-gradient(135deg,#1e6f5c,#289672); color:white;">Guardar</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="warningModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning">
+                    <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>¡Advertencia!</h5>
+                </div>
+                <div class="modal-body text-center"><i class="fas fa-exclamation-circle text-warning" style="font-size:4rem;"></i>
+                    <p class="mt-3">Has cambiado de pestaña durante la evaluación.</p>
+                    <h3 class="text-danger" id="warning-count">Advertencia 1 de 5</h3>
+                    <p class="text-danger">Si repites 5 veces, el examen se finalizará.</p>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-warning" id="acknowledge-warning" data-bs-dismiss="modal">Entendido</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <div class="header text-center">
+        <div class="container">
+            <div class="brand-icon"><i class="fas fa-atom"></i></div>
+            <h1 class="test-title">Examen Bimestral</h1>
+            <p class="lead">Poleas, Torque, Dinámica Rectilínea y Estática | 5° Sec</p>
+            <p class="lead">Duración: 60 minutos</p>
+            <div class="student-name" id="student-name-display" style="display:none;"><i class="fas fa-user-graduate me-2"></i><span id="student-name-text"></span></div>
+            <div class="timer mt-3" id="timer-container" style="display:none;"><i class="fas fa-clock me-2"></i>Tiempo: <span id="time">60:00</span></div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="container">
+        <form id="evaluation-form" style="display:none;">
+            <details class="reading-section" style="margin-bottom:2rem;">
+                <summary style="cursor:pointer; list-style:none; padding:1.5rem; font-weight:600; font-size:1.05rem; user-select:none; display:flex; align-items:center;">
+                    <span style="margin-right:0.5rem;">▶</span>
+                    <i class="fas fa-circle-notch me-2"></i>Poleas, Torque, Dinámica Rectilínea y Estática (Click para expandir)
+                </summary>
+                <div class="reading-content mt-3">
+                    <p>Lee atentamente y luego haz clic en el botón para cerrar esta sección y comenzar con las preguntas.</p>
+                    <h5 class="mt-4">Temas que se evaluarán</h5>
+                    <ul>
+                        <li><strong>Poleas:</strong> análisis de sistemas de poleas y su funcionamiento.</li>
+                        <li><strong>Torque:</strong> comprensión del giro producido por una fuerza.</li>
+                        <li><strong>Dinámica rectilínea:</strong> movimiento en línea recta y sus causas.</li>
+                        <li><strong>Estática:</strong> equilibrio de fuerzas y condiciones de reposo.</li>
+                    </ul>
+                </div>
+            </details>
+            <div id="questions-container"></div>
+            <div class="text-center my-5"><button type="button" class="btn submit-btn" id="submit-btn"><i class="fas fa-paper-plane me-2"></i>Finalizar Examen</button></div>
+        </form>
+
+        <!-- RESULTADOS -->
+        <div class="result-container" id="result-container">
+            <h2 class="section-title">Resultados - Física</h2>
+            <div class="student-name mb-4" style="color:var(--dark-color); background:rgba(0,0,0,0.05);"><i class="fas fa-user-graduate me-2"></i><span id="result-student-name"></span></div>
+            <div class="score-display" id="score-display">0/40</div>
+            <div class="level-badge" id="level-badge">Nivel</div>
+            <p id="result-message" class="mb-4"></p>
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="result-actions mt-4">
+                <button type="button" class="btn btn-outline-primary" id="review-btn"><i class="fas fa-search me-2"></i>Revisar Respuestas</button>
+                <!-- Botón deshabilitado hasta que termine el examen -->
+                <button type="button" class="btn btn-success" id="certificate-btn" disabled><i class="fas fa-certificate me-2"></i>Ver Certificado</button>
+            </div>
+        </div>
+
+        <!-- CERTIFICADO (oculto) -->
+        <div class="certificado" id="certificado-container" style="display:none;">
+            <div class="logo-colegio"><img id="logo-img" src="LogoSAM.jpg" class="logo" alt="Logo SAM Colegio"></div>
+            <div class="colegio-nombre" style="text-align:center;"><small>“Un santiaguino, un triunfador”</small>
+                <h6>COLEGIO SANTIAGO ANTÚNEZ DE MAYOLO</h6>
+            </div><br>
+            <div class="titulo-certificado"><h1>EXAMEN BIMESTRAL</h1></div>
+            <div class="otorgado-texto">Otorgado a:</div>
+            <div class="nombre-estudiante" id="cert-nombre">ESTUDIANTE</div>
+            <div class="evaluacion-texto">Por haber participado en la evaluación de:</div>
+            <div class="curso-nombre">“FÍSICA”</div>
+            <div class="resultado-texto">Obteniendo un resultado de:</div>
+            <div class="puntaje" id="cert-puntaje">0 / 40 puntos</div>
+            <div class="reconocimiento" id="cert-reconocimiento">- Reconocimiento: </div>
+            <div class="descripcion-final" id="cert-descripcion"></div>
+            <div class="fecha-certificado" id="cert-fecha"></div>
+            <div class="firma-container">
+                <div class="firma-linea">
+                    <div class="linea"></div>
+                    <div class="firma-texto">Firma del docente</div>
+                    <div class="firma-texto">Prof. Nilton Morales Robles</div>
+                </div>
+                <div class="institucion"><h4>Área de Ciencia y Tecnología</h4></div>
+            </div>
+            <div class="certificado-botones">
+                <button class="btn btn-primary" id="imprimirCertificadoBtn"><i class="fas fa-print me-2"></i>Imprimir Certificado</button>
+                <button class="btn btn-success" id="descargarPDFBtn"><i class="fas fa-download me-2"></i>Descargar PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botón acceso profesor -->
+    <button type="button" class="btn teacher-access-btn" id="teacher-access-btn" data-bs-toggle="modal" data-bs-target="#teacherAuthModal"><i class="fas fa-user-shield"></i></button>
+
+    <!-- Modal imagen ampliada -->
+    <div id="imageModal" class="image-modal">
+        <span class="image-close-btn" onclick="closeImageModal()">&times;</span>
+        <img class="image-modal-content" id="modalImage">
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== LISTA DE ESTUDIANTES ====================
+        const studentList = [
+            "1 ALVARADO INGA PEDRO SHAMIR",
+            "2 BERROCAL SANCHEZ ADRIANO IVAN",
+            "3 CASTRO MENDEZ CARLOS MANUEL",
+            "4 CHUNGA MOISES JHOSTIN JARIS",
+            "5 DAMIAN GALLARDO ERIK MATIAS",
+            "6 DELGADO RIVERA LOHANA DENISSE",
+            "7 JACOME LOPEZ REBECA SARAI",
+            "8 LUCANAS SOLIS JEAMPIERE ALEXANDER",
+            "9 MANDUJANO QUISPE GONZALO ORLANDO",
+            "10 MOULET FARFAN YOSELYN SAMANTA",
+            "11 PEÑA SUAREZ JULIO AARON",
+            "12 QUEVEDO CHIRINOS VALENTINA",
+            "13 RIVERA ZAVALETA LEINER DANIEL",
+            "14 RODRIGUEZ RODRIGUEZ JAROLIN PIRLO",
+            "15 SALAZAR RIVERA GIANFRANKO THIAGO FLAVIO",
+            "16 SANCHEZ PORRAS DOMINIC NIKOLAS ENRIQUE",
+            "17 VARGAS MUÑOZ MOISES",
+            "18 VICTORIA ESPINOZA THIAGO WALTER",
+            "19 YALLI HUAMAN YANILE ELISBETH",
+            "20 ZEGARRA CASTILLO CAMILA GABRIELA"
+        ];
+
+        const TEACHER_PASSWORD = "941198";
+        let CORRECT_PASSWORD = "exambio2025";
+
+        // ==================== VARIABLES GLOBALES ====================
+        let allResults = [];
+        let timerInterval;
+        let timeLeft = 60 * 60;
+        let studentName = "";
+        let warningCount = 0;
+        let evaluationStarted = false;
+        let isReviewMode = false;
+        let examFinished = false;            // 🔒 Control principal
+
+        let userAnswers = {};
+        let shuffledQuestions = [];
+        let finalScore = 0;
+        let nivelObtenido = "";
+        let porcentajeObtenido = 0;
+
+        const LOGO_BASE64 = "data:image/jpeg;base64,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";
+        let logoBase64 = LOGO_BASE64;
+        let examActive = false;
+        let initialWindowWidth = window.innerWidth;
+        let initialWindowHeight = window.innerHeight;
+        const __origWindowOpen = window.open.bind(window);
+
+        const lastInfractionTime = {
+            copy: 0, paste: 0, cut: 0, resize: 0, splitScreen: 0,
+            minimize: 0, newWindow: 0, screenChange: 0, visibility: 0
+        };
+        const INFRACTION_COOLDOWN = 3000;
+
+        // ==================== TODAS LAS PREGUNTAS (40) ====================
+        const allQuestions = [
+            // 1-10: POLEAS
+            {
+                id: 1,
+                type: 'multipleChoice',
+                question: 'Una polea fija permite cambiar la dirección de la fuerza aplicada. ¿Qué ventaja principal ofrece?',
+                options: [
+                    'a) Aumenta la fuerza aplicada',
+                    'b) Reduce el tiempo de levantamiento',
+                    'c) Cambia la dirección del esfuerzo',
+                    'd) Elimina el peso de la carga'
+                ],
+                correctAnswer: 2,
+                explanation: 'La polea fija no multiplica la fuerza, solo cambia la dirección del esfuerzo.'
+            },
+            {
+                id: 2,
+                type: 'multipleChoice',
+                question: 'Si un sistema de poleas tiene una ventaja mecánica de 4, ¿qué fuerza se necesita para levantar una carga de 200 N?',
+                options: [
+                    'a) 25 N',
+                    'b) 50 N',
+                    'c) 100 N',
+                    'd) 200 N'
+                ],
+                correctAnswer: 1,
+                explanation: 'La fuerza ideal es la carga dividida entre la ventaja mecánica: 200/4 = 50 N.'
+            },
+            {
+                id: 3,
+                type: 'trueFalse',
+                statement: 'En un sistema ideal de poleas, la fuerza necesaria disminuye cuando aumenta el número de cuerdas que sostienen la carga.',
+                correctAnswer: true,
+                explanation: 'Más cuerdas que sostienen la carga aumentan la ventaja mecánica.'
+            },
+            {
+                id: 4,
+                type: 'multipleChoice',
+                question: '¿Qué ocurre con la fuerza aplicada si la carga se duplica y la ventaja mecánica permanece constante?',
+                options: [
+                    'a) Disminuye a la mitad',
+                    'b) Permanece igual',
+                    'c) Se duplica',
+                    'd) Se vuelve cero'
+                ],
+                correctAnswer: 2,
+                explanation: 'Si la carga aumenta y la ventaja mecánica no cambia, la fuerza requerida también aumenta proporcionalmente.'
+            },
+            {
+                id: 5,
+                type: 'trueFalse',
+                statement: 'Una polea móvil ideal siempre reduce la fuerza necesaria para levantar una carga.',
+                correctAnswer: true,
+                explanation: 'La polea móvil proporciona ventaja mecánica.'
+            },
+            {
+                id: 6,
+                type: 'multipleChoice',
+                question: 'En un sistema de poleas con cuatro tramos de cuerda soportando la carga, ¿qué fuerza ideal se necesita para sostener 160 N?',
+                image: 'image/ExamPb_01.png',
+                options: [
+                    'a) 20 N',
+                    'b) 40 N',
+                    'c) 80 N',
+                    'd) 160 N'
+                ],
+                correctAnswer: 1,
+                explanation: 'Con 4 tramos, la fuerza ideal es 160/4 = 40 N.'
+            },
+            {
+                id: 7,
+                type: 'multipleChoice',
+                question: '¿Cuál de las siguientes afirmaciones describe mejor una polea fija?',
+                options: [
+                    'a) Multiplica la fuerza',
+                    'b) Cambia la dirección del esfuerzo',
+                    'c) Reduce el trabajo',
+                    'd) Aumenta la energía'
+                ],
+                correctAnswer: 1,
+                explanation: 'La polea fija solo cambia la dirección del esfuerzo.'
+            },
+            {
+                id: 8,
+                type: 'trueFalse',
+                statement: 'En poleas ideales se desprecia el peso de la cuerda y el rozamiento.',
+                correctAnswer: true,
+                explanation: 'Eso permite trabajar con un modelo ideal simplificado.'
+            },
+            {
+                id: 9,
+                type: 'multipleChoice',
+                question: 'La ventaja mecánica de un sistema de poleas depende principalmente de:',
+                options: [
+                    'a) El color de la cuerda',
+                    'b) El número de cuerdas que sostienen la carga',
+                    'c) El largo de la barra',
+                    'd) El material del techo'
+                ],
+                correctAnswer: 1,
+                explanation: 'La ventaja mecánica está relacionada con el número de segmentos activos de cuerda.'
+            },
+            {
+                id: 10,
+                type: 'matching',
+                question: 'Relaciona cada concepto con su definición.',
+                leftColumn: [
+                    { id: 'a1', label: 'Polea fija' },
+                    { id: 'a2', label: 'Polea móvil' },
+                    { id: 'a3', label: 'Ventaja mecánica' },
+                    { id: 'a4', label: 'Tensión' },
+                    { id: 'a5', label: 'Carga' }
+                ],
+                rightColumn: [
+                    { id: 'b1', label: 'A. Fuerza en la cuerda' },
+                    { id: 'b2', label: 'B. Peso que se desea elevar' },
+                    { id: 'b3', label: 'C. Cambia la dirección de la fuerza' },
+                    { id: 'b4', label: 'D. Reduce el esfuerzo aplicado' },
+                    { id: 'b5', label: 'E. Relación entre carga y esfuerzo' }
+                ],
+                correctAnswers: {
+                    a1: 'b3',
+                    a2: 'b4',
+                    a3: 'b5',
+                    a4: 'b1',
+                    a5: 'b2'
+                },
+                explanation: 'Estos conceptos forman la base de las máquinas simples.'
+            },
+            // 11-20: TORQUE
+            {
+                id: 11,
+                type: 'multipleChoice',
+                question: 'Si una fuerza de 300 N actúa a 2 m del pivote, ¿cuál es el peso de la caja de madera si está en equilibrio?',
+                image: 'image/ExamPb_02.png',
+                options: [
+                    'a) 900 N',
+                    'b) 600 N',
+                    'c) 400 N',
+                    'd) 200 N'
+                ],
+                correctAnswer: 3,
+                explanation: 'El torque es τ = F·d = 300×2 = 600 N·m.=W×(3m) → W=600/3=200N'
+            },
+            {
+                id: 12,
+                type: 'trueFalse',
+                statement: 'El torque depende de la fuerza aplicada y de la distancia al eje de giro.',
+                correctAnswer: true,
+                explanation: 'El momento de una fuerza depende del brazo de palanca.'
+            },
+            {
+                id: 13,
+                type: 'multipleChoice',
+                question: '¿Qué nombre recibe el punto alrededor del cual gira una barra?',
+                options: [
+                    'a) Fuerza',
+                    'b) Pivote',
+                    'c) Peso',
+                    'd) Tensión'
+                ],
+                correctAnswer: 1,
+                explanation: 'El pivote es el punto de apoyo del sistema.'
+            },
+            {
+                id: 14,
+                type: 'multipleChoice',
+                question: 'Si el brazo de palanca se duplica, manteniendo la misma fuerza, el torque:',
+                options: [
+                    'a) Disminuye',
+                    'b) Se mantiene igual',
+                    'c) Se duplica',
+                    'd) Se anula'
+                ],
+                correctAnswer: 2,
+                explanation: 'El torque es directamente proporcional al brazo de palanca.'
+            },
+            {
+                id: 15,
+                type: 'trueFalse',
+                statement: 'Si la línea de acción de la fuerza pasa por el eje de giro, el torque es cero.',
+                correctAnswer: true,
+                explanation: 'El brazo de palanca es nulo en ese caso.'
+            },
+            {
+                id: 16,
+                type: 'multipleChoice',
+                question: '¿Cuál es la unidad del torque en el Sistema Internacional?',
+                options: [
+                    'a) Newton',
+                    'b) Joule',
+                    'c) Newton·metro',
+                    'd) Pascal'
+                ],
+                correctAnswer: 2,
+                explanation: 'La unidad del momento de una fuerza es el newton·metro.'
+            },
+            {
+                id: 17,
+                type: 'multipleChoice',
+                question: '¿Qué condición debe cumplirse para que exista equilibrio rotacional?',
+                options: [
+                    'a) La fuerza resultante es máxima',
+                    'b) La suma de torques es cero',
+                    'c) La distancia es cero',
+                    'd) La aceleración es máxima'
+                ],
+                correctAnswer: 1,
+                explanation: 'El equilibrio rotacional se logra cuando la suma algebraica de torques es cero.'
+            },
+            {
+                id: 18,
+                type: 'trueFalse',
+                statement: 'A mayor distancia del eje, mayor torque para la misma fuerza.',
+                correctAnswer: true,
+                explanation: 'El torque aumenta con el brazo de palanca.'
+            },
+            {
+                id: 19,
+                type: 'multipleChoice',
+                question: 'Si una fuerza de 200 N actúa a 4 m del eje, ¿cuál es el torque generado?',
+                options: [
+                    'a) 200 N·m',
+                    'b) 400 N·m',
+                    'c) 600 N·m',
+                    'd) 800 N·m'
+                ],
+                correctAnswer: 3,
+                explanation: 'τ = 200 × 4 = 800 N·m.'
+            },
+            {
+                id: 20,
+                type: 'matching',
+                question: 'Relaciona cada concepto con su definición.',
+                leftColumn: [
+                    { id: 'a1', label: 'Torque' },
+                    { id: 'a2', label: 'Brazo de palanca' },
+                    { id: 'a3', label: 'Pivote' },
+                    { id: 'a4', label: 'Equilibrio rotacional' },
+                    { id: 'a5', label: 'Fuerza' }
+                ],
+                rightColumn: [
+                    { id: 'b1', label: 'A. Punto de apoyo' },
+                    { id: 'b2', label: 'B. Producto F·d' },
+                    { id: 'b3', label: 'C. Distancia perpendicular al eje' },
+                    { id: 'b4', label: 'D. Στ = 0' },
+                    { id: 'b5', label: 'E. Acción capaz de modificar el movimiento' }
+                ],
+                correctAnswers: {
+                    a1: 'b2',
+                    a2: 'b3',
+                    a3: 'b1',
+                    a4: 'b4',
+                    a5: 'b5'
+                },
+                explanation: 'Estos conceptos son fundamentales en estática y dinámica.'
+            },
+            // 21-30: DINÁMICA RECTILÍNEA
+            {
+                id: 21,
+                type: 'multipleChoice',
+                question: 'Si la pelota tiene una masa de 6 kg, ¿cuál es la tension de la cuerda?',
+                image: 'image/ExamPb_03.png',
+                options: [
+                    'a) 50 N',
+                    'b) 60 N',
+                    'c) 80 N',
+                    'd) 100 N'
+                ],
+                correctAnswer: 1,
+                explanation: 'La fuerza neta es 60 - 20 = 40 N hacia la derecha.'
+            },
+            {
+                id: 22,
+                type: 'trueFalse',
+                statement: 'Cuando la fuerza neta es distinta de cero, el cuerpo experimenta aceleración.',
+                correctAnswer: true,
+                explanation: 'La Segunda Ley de Newton relaciona fuerza, masa y aceleración.'
+            },
+            {
+                id: 23,
+                type: 'multipleChoice',
+                question: 'Si una fuerza neta de 40 N actúa sobre un cuerpo de 10 kg, ¿cuál será su aceleración?',
+                options: [
+                    'a) 2 m/s²',
+                    'b) 4 m/s²',
+                    'c) 5 m/s²',
+                    'd) 8 m/s²'
+                ],
+                correctAnswer: 1,
+                explanation: 'a = F/m = 40/10 = 4 m/s².'
+            },
+            {
+                id: 24,
+                type: 'multipleChoice',
+                question: 'Si dos fuerzas de igual magnitud actúan en sentidos opuestos, la fuerza neta es:',
+                options: [
+                    'a) Mayor que cero',
+                    'b) Menor que cero',
+                    'c) Igual a cero',
+                    'd) Imposible de calcular'
+                ],
+                correctAnswer: 2,
+                explanation: 'Las fuerzas se cancelan completamente.'
+            },
+            {
+                id: 25,
+                type: 'trueFalse',
+                statement: 'Si la fuerza neta es cero, un cuerpo puede permanecer en reposo o moverse con velocidad constante.',
+                correctAnswer: true,
+                explanation: 'Eso corresponde a la Primera Ley de Newton.'
+            },
+            {
+                id: 26,
+                type: 'multipleChoice',
+                question: '¿Qué ley de Newton establece que ΣF = m·a?',
+                options: [
+                    'a) Primera Ley',
+                    'b) Segunda Ley',
+                    'c) Tercera Ley',
+                    'd) Ley de gravitación'
+                ],
+                correctAnswer: 1,
+                explanation: 'La Segunda Ley de Newton relaciona fuerza, masa y aceleración.'
+            },
+            {
+                id: 27,
+                type: 'multipleChoice',
+                question: 'Si la masa se duplica y la fuerza neta se mantiene constante, la aceleración:',
+                options: [
+                    'a) Se duplica',
+                    'b) Se mantiene igual',
+                    'c) Se reduce a la mitad',
+                    'd) Se vuelve cero'
+                ],
+                correctAnswer: 2,
+                explanation: 'La aceleración es inversamente proporcional a la masa.'
+            },
+            {
+                id: 28,
+                type: 'trueFalse',
+                statement: 'La unidad de fuerza en el Sistema Internacional es el newton.',
+                correctAnswer: true,
+                explanation: '1 newton equivale a 1 kg·m/s².'
+            },
+            {
+                id: 29,
+                type: 'multipleChoice',
+                question: 'Una fuerza de 100 N sobre un cuerpo de 20 kg produce una aceleración de:',
+                options: [
+                    'a) 2 m/s²',
+                    'b) 4 m/s²',
+                    'c) 5 m/s²',
+                    'd) 10 m/s²'
+                ],
+                correctAnswer: 2,
+                explanation: 'a = 100/20 = 5 m/s².'
+            },
+            {
+                id: 30,
+                type: 'matching',
+                question: 'Relaciona cada concepto con su definición.',
+                leftColumn: [
+                    { id: 'a1', label: 'Fuerza' },
+                    { id: 'a2', label: 'Masa' },
+                    { id: 'a3', label: 'Aceleración' },
+                    { id: 'a4', label: 'Fuerza neta' },
+                    { id: 'a5', label: 'Segunda Ley de Newton' }
+                ],
+                rightColumn: [
+                    { id: 'b1', label: 'A. Cambio de velocidad' },
+                    { id: 'b2', label: 'B. Suma de todas las fuerzas' },
+                    { id: 'b3', label: 'C. Cantidad de materia' },
+                    { id: 'b4', label: 'D. Acción capaz de modificar el movimiento' },
+                    { id: 'b5', label: 'E. ΣF = m·a' }
+                ],
+                correctAnswers: {
+                    a1: 'b4',
+                    a2: 'b3',
+                    a3: 'b1',
+                    a4: 'b2',
+                    a5: 'b5'
+                },
+                explanation: 'Estos conceptos son fundamentales en dinámica rectilínea.'
+            },
+            // 31-40: ESTÁTICA
+            {
+                id: 31,
+                type: 'multipleChoice',
+                question: 'Una caja de 10 kg sobre un piso liso recibe una fuerza horizontal de 60 N y otra de 20 N en sentido contrario. ¿Cuál es la fuerza resultante?',
+                image: 'image/ExamPb_07.png',
+                options: [
+                    'a) 20 N',
+                    'b) 40 N',
+                    'c) 60 N',
+                    'd) 80 N'
+                ],
+                correctAnswer: 1,
+                explanation: 'La fuerza resultante es 60 - 20 = 40 N en la dirección de la fuerza mayor.'
+            },
+            {
+                id: 32,
+                type: 'trueFalse',
+                statement: 'En equilibrio estático, la aceleración del cuerpo es cero.',
+                correctAnswer: true,
+                explanation: 'Si la fuerza neta es cero, la aceleración también es cero.'
+            },
+            {
+                id: 33,
+                type: 'multipleChoice',
+                question: '¿Qué fuerza actúa verticalmente hacia abajo sobre un objeto por efecto de la gravedad?',
+                options: [
+                    'a) Normal',
+                    'b) Tensión',
+                    'c) Peso',
+                    'd) Rozamiento'
+                ],
+                correctAnswer: 2,
+                explanation: 'El peso es la fuerza debida a la gravedad.'
+            },
+            {
+                id: 34,
+                type: 'multipleChoice',
+                question: 'En un sistema de poleas ideal, si un bloque pesa 150 N y está sostenido por 6 tramos de cuerda, ¿cuál es la valor que se obtiene el el tensiómetro "T"?',
+                image: 'image/ExamPb_06.png',
+                options: [
+                    'a) 15 N',
+                    'b) 25 N',
+                    'c) 50 N',
+                    'd) 150 N'
+                ],
+                correctAnswer: 1,
+                explanation: 'T = 150/6 = 25 N.'
+            },
+            {
+                id: 35,
+                type: 'trueFalse',
+                statement: 'El diagrama de cuerpo libre muestra solo las fuerzas que actúan sobre el objeto.',
+                correctAnswer: true,
+                explanation: 'Se omiten elementos externos para enfocar las fuerzas reales.'
+            },
+            {
+                id: 36,
+                type: 'multipleChoice',
+                question: 'Si una carga de 240 N se levanta con un sistema de poleas ideal de 4 tramos, ¿cuál es la fuerza aplicada?',
+                image: 'image/ExamPb_04.png',
+                options: [
+                    'a) 30 N',
+                    'b) 40 N',
+                    'c) 50 N',
+                    'd) 60 N'
+                ],
+                correctAnswer: 3,
+                explanation: 'La fuerza ideal es 240/4 = 60 N.'
+            },
+            {
+                id: 37,
+                type: 'multipleChoice',
+                question: '¿Qué rama de la mecánica estudia los cuerpos que permanecen en equilibrio?',
+                options: [
+                    'a) Cinemática',
+                    'b) Dinámica',
+                    'c) Estática',
+                    'd) Hidrostática'
+                ],
+                correctAnswer: 2,
+                explanation: 'La estática estudia cuerpos en equilibrio sin aceleración.'
+            },
+            {
+                id: 38,
+                type: 'trueFalse',
+                statement: 'La fuerza normal siempre es perpendicular a la superficie de contacto.',
+                correctAnswer: true,
+                explanation: 'La normal actúa en dirección perpendicular a la superficie.'
+            },
+            {
+                id: 39,
+                type: 'matching',
+                question: 'Relaciona cada fuerza con su definición.',
+                leftColumn: [
+                    { id: 'a1', label: 'Peso' },
+                    { id: 'a2', label: 'Normal' },
+                    { id: 'a3', label: 'Tensión' },
+                    { id: 'a4', label: 'Rozamiento' },
+                    { id: 'a5', label: 'Resultante' }
+                ],
+                rightColumn: [
+                    { id: 'b1', label: 'A. Fuerza perpendicular a la superficie' },
+                    { id: 'b2', label: 'B. Fuerza debida a la gravedad' },
+                    { id: 'b3', label: 'C. Fuerza transmitida por una cuerda' },
+                    { id: 'b4', label: 'D. Suma vectorial de todas las fuerzas' },
+                    { id: 'b5', label: 'E. Fuerza que se opone al movimiento' }
+                ],
+                correctAnswers: {
+                    a1: 'b2',
+                    a2: 'b1',
+                    a3: 'b3',
+                    a4: 'b5',
+                    a5: 'b4'
+                },
+                explanation: 'Estas fuerzas aparecen en problemas de equilibrio y dinámica.'
+            },
+            {
+                id: 40,
+                type: 'multipleChoice',
+                question: 'Si dos bloques de 2 kg y 3 kg se mueven unidos, ¿hallar la tensión de la cuerda?',
+                image: 'image/ExamPb_05.png',
+                options: [
+                    'a) 16 N',
+                    'b) 26 N',
+                    'c) 36 N',
+                    'd) 46 N'
+                ],
+                correctAnswer: 2,
+                explanation: 'Se forma:T-20 N=2a ..(1); 60 N-T=3a.(2) resolviendo: a=8 m/s², T=36 N.'
+            }
+        ];
+
+        // ==================== FUNCIONES DE SEGURIDAD (igual que antes) ====================
+        function registerInfraction(type, message, alertMessage) {
+            const now = Date.now();
+            if (lastInfractionTime[type] && (now - lastInfractionTime[type]) < INFRACTION_COOLDOWN) return;
+            lastInfractionTime[type] = now;
+            warningCount++;
+            const warningModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('warningModal'));
+            document.getElementById('warning-count').innerHTML = `${message} - Advertencia ${warningCount} de 5`;
+            warningModal.show();
+            if (warningCount >= 5) {
+                setTimeout(() => {
+                    if (examActive) submitEvaluation();
+                    alert(alertMessage);
+                }, 1000);
+            }
+        }
+
+        function enlargeImage(imgElement) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            modalImg.src = imgElement.src;
+            modal.classList.add('show');
+        }
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.remove('show');
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('imageModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => { if (e.target === modal) closeImageModal(); });
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeImageModal(); });
+            }
+        });
+
+        function blockRightClick(e) { if (examActive) { e.preventDefault(); return false; } }
+        function blockShortcuts(e) {
+            if (!examActive) return true;
+            const forbidden = [123, 121];
+            const ctrlKeys = [73, 85, 83, 67, 74];
+            if (forbidden.includes(e.keyCode)) { e.preventDefault(); registerInfraction('devTools', '⚠️ Intento de herramientas', 'Examen finalizado.'); return false; }
+            if (e.ctrlKey && ctrlKeys.includes(e.keyCode)) { e.preventDefault(); registerInfraction('ctrlShortcut', '⚠️ Atajo de teclado', 'Examen finalizado.'); return false; }
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 73) { e.preventDefault(); registerInfraction('devTools', '⚠️ Herramientas', 'Examen finalizado.'); return false; }
+            if (e.ctrlKey && e.keyCode === 67) { e.preventDefault(); registerInfraction('copy', '⚠️ Copiar', 'Examen finalizado.'); return false; }
+            if (e.ctrlKey && e.keyCode === 86) { e.preventDefault(); registerInfraction('paste', '⚠️ Pegar', 'Examen finalizado.'); return false; }
+            if (e.ctrlKey && e.keyCode === 88) { e.preventDefault(); registerInfraction('cut', '⚠️ Cortar', 'Examen finalizado.'); return false; }
+            return true;
+        }
+        function blockCopy(e) { if (examActive) { e.preventDefault(); registerInfraction('copy', '⚠️ Copiar', 'Examen finalizado.'); } }
+        function blockPaste(e) { if (examActive) { e.preventDefault(); registerInfraction('paste', '⚠️ Pegar', 'Examen finalizado.'); } }
+        function blockCut(e) { if (examActive) { e.preventDefault(); registerInfraction('cut', '⚠️ Cortar', 'Examen finalizado.'); } }
+        function preventPageLeave(e) { if (examActive) { e.preventDefault(); e.returnValue = 'El examen no ha finalizado.'; return e.returnValue; } }
+
+        let resizeTimeout = null;
+        let lastResizeWarning = 0;
+        function detectWindowResize() {
+            if (!examActive) return;
+            if (resizeTimeout) clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                const now = Date.now();
+                if (now - lastResizeWarning < INFRACTION_COOLDOWN) return;
+                const currentWidth = window.innerWidth;
+                const currentHeight = window.innerHeight;
+                const widthChange = Math.abs(currentWidth - initialWindowWidth);
+                const heightChange = Math.abs(currentHeight - initialWindowHeight);
+                const isSplitScreen = currentWidth < (window.screen.width * 0.5) || currentHeight < (window.screen.height * 0.5);
+                if (isSplitScreen) {
+                    lastResizeWarning = now;
+                    registerInfraction('splitScreen', '⚠️ Split Screen', 'Examen finalizado.');
+                } else if (widthChange > 150 || heightChange > 150) {
+                    lastResizeWarning = now;
+                    registerInfraction('resize', '⚠️ Cambio de ventana', 'Examen finalizado.');
+                }
+            }, 500);
+        }
+        function blockNewWindow(e) { if (examActive) { e.preventDefault(); registerInfraction('newWindow', '⚠️ Nueva ventana', 'Examen finalizado.'); return false; } }
+        function detectScreenChange() { if (examActive) registerInfraction('screenChange', '⚠️ Cambio de pantalla', 'Examen finalizado.'); }
+        function preventAltTab() { document.addEventListener('keydown', (e) => { if (examActive && e.altKey && e.keyCode === 9) { e.preventDefault(); registerInfraction('altTab', '⚠️ Cambio de app', 'Examen finalizado.'); } }); }
+
+        function activateSecurityMeasures() {
+            examActive = true;
+            initialWindowWidth = window.innerWidth;
+            initialWindowHeight = window.innerHeight;
+            document.addEventListener('contextmenu', blockRightClick);
+            document.addEventListener('keydown', blockShortcuts);
+            document.addEventListener('copy', blockCopy);
+            document.addEventListener('paste', blockPaste);
+            document.addEventListener('cut', blockCut);
+            window.addEventListener('beforeunload', preventPageLeave);
+            window.addEventListener('resize', detectWindowResize);
+            window.addEventListener('blur', detectScreenChange);
+            window.addEventListener('beforeprint', preventAltTab);
+            window.open = blockNewWindow;
+            if (window.matchMedia) {
+                const mql = window.matchMedia('(orientation: portrait)');
+                mql.addEventListener('change', () => { if (examActive) detectScreenChange(); });
+            }
+        }
+        function deactivateSecurityMeasures() {
+            examActive = false;
+            document.removeEventListener('contextmenu', blockRightClick);
+            document.removeEventListener('keydown', blockShortcuts);
+            document.removeEventListener('copy', blockCopy);
+            document.removeEventListener('paste', blockPaste);
+            document.removeEventListener('cut', blockCut);
+            window.removeEventListener('beforeunload', preventPageLeave);
+            window.removeEventListener('resize', detectWindowResize);
+            window.removeEventListener('blur', detectScreenChange);
+            window.removeEventListener('beforeprint', preventAltTab);
+            window.open = __origWindowOpen;
+        }
+
+        // ==================== FUNCIONES DEL EXAMEN ====================
+        function generateQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            shuffledQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.dataset.id = q.id;
+                card.dataset.type = q.type;
+                const questionText = q.type === 'trueFalse' ? q.statement : q.question;
+                let innerHTML = `<div class="d-flex"><div class="question-number">${idx + 1}</div><div class="flex-grow-1"><div class="question-text">${questionText}</div>`;
+                if (q.image) {
+                    innerHTML += `<div class="text-center my-3"><img src="${q.image}" class="img-fluid rounded question-image" alt="Diagrama" style="max-width:100%; max-height:200px; object-fit:contain; cursor:pointer;" onclick="enlargeImage(this)"><div style="font-size:0.85rem; color:#666; margin-top:0.5rem;">Haz clic para ampliar</div></div>`;
+                }
+                if (q.type === 'multipleChoice' || q.type === 'multiple') {
+                    let opts = '';
+                    q.options.forEach((opt, optIdx) => {
+                        opts += `<div class="option-label"><input type="radio" class="option-input" name="q-${q.id}" value="${optIdx}" id="q-${q.id}-${optIdx}"><label for="q-${q.id}-${optIdx}">${opt}</label></div>`;
+                    });
+                    innerHTML += `<div class="options-container">${opts}</div>`;
+                } else if (q.type === 'trueFalse') {
+                    innerHTML += `<div class="true-false-container mt-3"><button type="button" class="btn true-false-btn true-btn" data-value="true"><i class="fas fa-check me-2"></i>Verdadero</button><button type="button" class="btn true-false-btn false-btn" data-value="false"><i class="fas fa-times me-2"></i>Falso</button></div>`;
+                } else if (q.type === 'matching') {
+                    let tableHTML = `<table class="matching-table"><thead><tr><th>Columna A</th><th>Columna B</th></tr></thead><tbody>`;
+                    q.leftColumn.forEach(left => {
+                        tableHTML += `<tr><td class="matching-left-item">${left.label}</td><td><select class="matching-right-select" data-left-id="${left.id}" data-question-id="${q.id}"><option value="">-- Selecciona --</option>`;
+                        q.rightColumn.forEach(right => {
+                            tableHTML += `<option value="${right.id}">${right.label}</option>`;
+                        });
+                        tableHTML += `</select></td></tr>`;
+                    });
+                    tableHTML += `</tbody></table>`;
+                    innerHTML += tableHTML;
+                }
+                innerHTML += `<div class="answer-explanation" id="exp-${q.id}"><strong>📖 Explicación:</strong> ${q.explanation}</div></div></div>`;
+                card.innerHTML = innerHTML;
+
+                // Eventos para guardar respuestas
+                if (q.type === 'multipleChoice' || q.type === 'multiple') {
+                    card.querySelectorAll('input').forEach(inp => {
+                        inp.addEventListener('change', function () {
+                            userAnswers[q.id] = parseInt(this.value);
+                        });
+                    });
+                } else if (q.type === 'trueFalse') {
+                    const trueBtn = card.querySelector('.true-btn');
+                    const falseBtn = card.querySelector('.false-btn');
+                    trueBtn.addEventListener('click', () => { trueBtn.classList.add('selected'); falseBtn.classList.remove('selected'); userAnswers[q.id] = true; });
+                    falseBtn.addEventListener('click', () => { falseBtn.classList.add('selected'); trueBtn.classList.remove('selected'); userAnswers[q.id] = false; });
+                } else if (q.type === 'matching') {
+                    if (!userAnswers[q.id]) userAnswers[q.id] = {};
+                    card.querySelectorAll('.matching-right-select').forEach(select => {
+                        select.addEventListener('change', function () {
+                            userAnswers[q.id][this.dataset.leftId] = this.value;
+                        });
+                    });
+                }
+                container.appendChild(card);
+            });
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft === 0) {
+                        clearInterval(timerInterval);
+                        submitEvaluation();
+                        alert("⏰ Tiempo agotado");
+                    }
+                }
+            }, 1000);
+        }
+        function updateTimerDisplay() {
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('time').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            if (timeLeft < 300) document.getElementById('time').parentElement.style.backgroundColor = 'var(--danger-color)';
+        }
+        function handleVisibilityChange() {
+            if (evaluationStarted && document.hidden && !isReviewMode) {
+                registerInfraction('visibility', '⚠️ Cambio de pestaña', 'Examen finalizado');
+            }
+        }
+
+        // ==================== SUBMIT ====================
+        function submitEvaluation() {
+            if (!evaluationStarted) return;
+            deactivateSecurityMeasures();
+            clearInterval(timerInterval);
+
+            finalScore = 0;
+            allQuestions.forEach(q => {
+                let ans = userAnswers[q.id];
+                if (ans !== undefined) {
+                    if (q.type === 'trueFalse') {
+                        if (ans === q.correctAnswer) finalScore++;
+                    } else if (q.type === 'matching') {
+                        let matchingScore = 0;
+                        for (let leftId in q.correctAnswers) {
+                            if (ans[leftId] === q.correctAnswers[leftId]) matchingScore++;
+                        }
+                        if (matchingScore === Object.keys(q.correctAnswers).length) finalScore++;
+                    } else {
+                        if (ans === q.correctAnswer) finalScore++;
+                    }
+                }
+            });
+
+            porcentajeObtenido = (finalScore / allQuestions.length) * 100;
+            if (finalScore <= 14) nivelObtenido = "Inicio";
+            else if (finalScore <= 24) nivelObtenido = "Proceso";
+            else if (finalScore <= 32) nivelObtenido = "Logrado";
+            else nivelObtenido = "Destacado";
+
+            allResults.push({
+                nombre: studentName,
+                puntaje: finalScore + "/40",
+                porcentaje: porcentajeObtenido.toFixed(2) + "%",
+                nivel: nivelObtenido,
+                fecha: new Date().toLocaleString()
+            });
+
+            // 🔓 FINALIZADO: activar certificado
+            examFinished = true;
+            document.getElementById('certificate-btn').disabled = false;
+
+            displayResults(finalScore, 40);
+            evaluationStarted = false;
+        }
+
+        function displayResults(score, total) {
+            let perc = (score / total) * 100;
+            document.getElementById('result-student-name').innerText = studentName;
+            document.getElementById('score-display').innerText = `${score}/${total}`;
+            document.getElementById('progress-bar').style.width = `${perc}%`;
+
+            let level, badgeClass, msg;
+            if (score <= 14) { level = "Inicio"; badgeClass = "inicio"; msg = "📘 Necesitas reforzar conceptos de Física."; }
+            else if (score <= 24) { level = "Proceso"; badgeClass = "proceso"; msg = "📈 Tienes conocimientos intermedios, sigue practicando."; }
+            else if (score <= 32) { level = "Logrado"; badgeClass = "logrado"; msg = "✅ ¡Bien! Comprendes adecuadamente los temas."; }
+            else { level = "Destacado"; badgeClass = "destacado"; msg = "🏆 Excelente dominio de los temas."; }
+
+            let badge = document.getElementById('level-badge');
+            badge.innerText = level;
+            badge.className = `level-badge ${badgeClass}`;
+            document.getElementById('result-message').innerText = msg;
+            document.getElementById('evaluation-form').style.display = 'none';
+            document.getElementById('result-container').style.display = 'block';
+        }
+
+        // ==================== CERTIFICADO CON VERIFICACIÓN ====================
+        function mostrarCertificado() {
+            if (!examFinished) {
+                alert("⏳ El examen aún no ha finalizado. Termina el examen para ver tu certificado.");
+                return;
+            }
+
+            const nombreEstudiante = studentName || "ESTUDIANTE";
+            document.getElementById('cert-nombre').innerText = nombreEstudiante;
+            document.getElementById('cert-puntaje').innerText = `${finalScore} / 40 puntos`;
+            let perc = (finalScore / 40) * 100;
+            document.getElementById('cert-reconocimiento').innerHTML = `Reconocimiento: ${perc.toFixed(1)}% de logro - Nivel: ${nivelObtenido}`;
+            let desc = "";
+            if (perc <= 35) desc = "Demuestra conocimiento inicial en Física. Requiere reforzar conceptos de Poleas, Torque, Dinámica y Estática.";
+            else if (perc <= 60) desc = "Demuestra conocimiento en proceso de Física. Aplica correctamente algunos conceptos básicos.";
+            else if (perc <= 80) desc = "Demuestra adecuado dominio de Física. Resuelve problemas correctamente.";
+            else desc = "Demuestra excelente dominio de Física. Comprende a profundidad los conceptos.";
+            document.getElementById('cert-descripcion').innerHTML = desc;
+            document.getElementById('cert-fecha').innerHTML = `Fecha de emisión: ${new Date().toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}`;
+            document.getElementById('logo-img').src = LOGO_BASE64;
+            document.getElementById('certificado-container').style.display = 'block';
+            document.getElementById('certificado-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function descargarCertificadoPDF() {
+            const el = document.getElementById('certificado-container');
+            if (!el) return;
+            const loading = document.createElement('div');
+            loading.className = 'loading-overlay';
+            loading.innerHTML = '<div class="loading-content"><i class="fas fa-spinner loading-spinner"></i><p>Generando PDF...</p></div>';
+            document.body.appendChild(loading);
+            try {
+                const wasHidden = el.style.display === 'none';
+                if (wasHidden) el.style.display = 'block';
+                await new Promise(r => setTimeout(r, 500));
+                const canvas = await html2canvas(el, { scale: 2.5, backgroundColor: '#ffffff' });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+                const imgWidth = 210 * 0.6;
+                const pageWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', (pageWidth - imgWidth) / 2, 10, imgWidth, imgHeight);
+                pdf.save(`Certificado_Fisica_${studentName.replace(/\s/g, '_')}.pdf`);
+                if (wasHidden) el.style.display = 'none';
+                alert('PDF listo');
+            } catch (e) {
+                alert('Error generando PDF');
+            } finally {
+                loading.remove();
+            }
+        }
+
+        function reviewAnswers() {
+            isReviewMode = true;
+            document.getElementById('evaluation-form').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+            document.getElementById('certificado-container').style.display = 'none';
+            allQuestions.forEach(q => {
+                let expDiv = document.getElementById(`exp-${q.id}`);
+                if (expDiv) expDiv.style.display = 'block';
+                let card = document.querySelector(`.question-card[data-id="${q.id}"]`);
+                if (!card) return;
+                if (q.type === 'multipleChoice' || q.type === 'multiple') {
+                    let correctInput = card.querySelector(`input[value="${q.correctAnswer}"]`);
+                    if (correctInput) correctInput.parentElement.classList.add('correct-answer');
+                    if (userAnswers[q.id] !== undefined && userAnswers[q.id] !== q.correctAnswer) {
+                        let wrong = card.querySelector(`input[value="${userAnswers[q.id]}"]`);
+                        if (wrong) wrong.parentElement.classList.add('incorrect-answer');
+                    }
+                } else if (q.type === 'trueFalse') {
+                    let trueBtn = card.querySelector('.true-btn');
+                    let falseBtn = card.querySelector('.false-btn');
+                    if (q.correctAnswer) trueBtn.classList.add('correct-answer');
+                    else falseBtn.classList.add('correct-answer');
+                    if (userAnswers[q.id] !== undefined && userAnswers[q.id] !== q.correctAnswer) {
+                        if (userAnswers[q.id]) trueBtn.classList.add('incorrect-answer');
+                        else falseBtn.classList.add('incorrect-answer');
+                    }
+                }
+            });
+            alert("Revisión: respuestas correctas en verde.");
+        }
+
+        // ==================== LISTA DE ESTUDIANTES Y ARRANQUE ====================
+        function showStudentList() {
+            const select = document.getElementById('student-list');
+            studentList.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                select.appendChild(opt);
+            });
+            select.addEventListener('change', () => {
+                document.getElementById('select-student').disabled = !select.value;
+            });
+        }
+
+        function startExam() {
+            studentName = document.getElementById('student-list').value;
+            if (!studentName) return;
+            document.getElementById('student-name-text').textContent = studentName;
+            document.getElementById('student-name-display').style.display = 'inline-block';
+            document.getElementById('timer-container').style.display = 'inline-block';
+
+            shuffledQuestions = [...allQuestions].sort(() => Math.random() - 0.5);
+            generateQuestions();
+            document.getElementById('evaluation-form').style.display = 'block';
+            evaluationStarted = true;
+            activateSecurityMeasures();
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            startTimer();
+        }
+
+        // ==================== EVENTOS PRINCIPALES ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            showStudentList();
+
+            const studentModal = new bootstrap.Modal(document.getElementById('studentListModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            studentModal.show();
+
+            document.getElementById('select-student').addEventListener('click', () => {
+                startExam();
+                studentModal.hide();
+            });
+
+            document.getElementById('submit-btn').addEventListener('click', submitEvaluation);
+
+            document.getElementById('review-btn').addEventListener('click', () => {
+                new bootstrap.Modal(document.getElementById('passwordModal')).show();
+            });
+
+            // Botón certificado con verificación
+            document.getElementById('certificate-btn').addEventListener('click', function() {
+                if (!examFinished) {
+                    alert("⏳ El examen aún no ha finalizado. Termina el examen para ver tu certificado.");
+                    return;
+                }
+                mostrarCertificado();
+            });
+
+            document.getElementById('submit-password').addEventListener('click', () => {
+                if (document.getElementById('password-input').value === CORRECT_PASSWORD) {
+                    bootstrap.Modal.getInstance(document.getElementById('passwordModal')).hide();
+                    reviewAnswers();
+                } else {
+                    document.getElementById('password-error').style.display = 'block';
+                }
+            });
+
+            document.getElementById('submit-teacher-auth').addEventListener('click', () => {
+                if (document.getElementById('teacher-password-input').value === TEACHER_PASSWORD) {
+                    bootstrap.Modal.getInstance(document.getElementById('teacherAuthModal')).hide();
+                    new bootstrap.Modal(document.getElementById('configModal')).show();
+                    document.getElementById('password-config').value = CORRECT_PASSWORD;
+                } else {
+                    document.getElementById('teacher-password-error').style.display = 'block';
+                }
+            });
+
+            document.getElementById('save-config').addEventListener('click', () => {
+                let newPwd = document.getElementById('password-config').value.trim();
+                if (newPwd) CORRECT_PASSWORD = newPwd;
+                let newTime = parseInt(document.getElementById('time-config').value);
+                if (newTime >= 5 && newTime <= 120 && evaluationStarted) timeLeft = newTime * 60;
+                document.getElementById('current-password-display').innerText = CORRECT_PASSWORD;
+                bootstrap.Modal.getInstance(document.getElementById('configModal')).hide();
+            });
+
+            document.getElementById('imprimirCertificadoBtn').addEventListener('click', () => window.print());
+            document.getElementById('descargarPDFBtn').addEventListener('click', descargarCertificadoPDF);
+            document.getElementById('acknowledge-warning').addEventListener('click', () => {
+                bootstrap.Modal.getInstance(document.getElementById('warningModal')).hide();
+            });
+
+            // Deshabilitar certificado al inicio
+            document.getElementById('certificate-btn').disabled = true;
+        });
+    </script>
+</body>
+
+</html>
